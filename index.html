@@ -14,7 +14,9 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { width: 100%; height: 100%; overflow: hidden; background: #efe5d5; touch-action: none; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
 body { font-family: 'Cormorant Garamond', Georgia, serif; color: var(--ink); }
+#vp { position: absolute; left: 0; top: 0; }
 #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 0 0; overflow: hidden; }
+.lite * { will-change: auto !important; }
 .page { position: absolute; inset: 0; overflow: hidden; display: none; will-change: transform, opacity; }
 canvas, svg, .abs { position: absolute; left: 0; top: 0; }
 .t { position: absolute; left: 0; width: 1080px; text-align: center; white-space: nowrap; }
@@ -119,7 +121,7 @@ canvas, svg, .abs { position: absolute; left: 0; top: 0; }
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="vp"><div id="stage">
 
 <div id="p1" class="page">
   <canvas id="glow" width="540" height="960"></canvas>
@@ -189,7 +191,7 @@ canvas, svg, .abs { position: absolute; left: 0; top: 0; }
 </div>
 
 <canvas id="fx" width="1080" height="1920"></canvas>
-</div>
+</div></div>
 
 <script>
 /* =====================================================================
@@ -214,8 +216,8 @@ const DATA = {
   venue: "Taj Mahal Marquee",
   city: "Jhumra Road, Faisalabad",
   mapLink: "",                               // empty = Google Maps search for venue + city
-  rsvpWhatsApp: ["923006652012"],            // WhatsApp numbers for RSVP (country code, no + or spaces)
-  rsvpName: "Munir Bhatti",
+  rsvpWhatsApp: ["923046772663"],            // WhatsApp numbers for RSVP (country code, no + or spaces)
+  rsvpName: "",
   hostsTitle: "منتظرین",
   hosts: ["Mr. & Mrs. Munir Bhatti", "Hassan & Hussain"],
   events: [
@@ -333,10 +335,10 @@ async function buildGate() {
  <clipPath id="strip"><rect x="${side < 0 ? 0 : CX + 22}" y="0" width="${CX - 22}" height="1920"/></clipPath>
 </defs>
 <g clip-path="url(#half)"><g clip-path="url(#side)">
- <g filter="url(#sh)" opacity=".55"><rect width="1080" height="1920" fill="#3a2414" mask="url(#h)"/></g>
- <g filter="url(#carve)"><g mask="url(#h)"><rect width="1080" height="1920" fill="url(#m)"/><rect width="1080" height="1920" filter="url(#v)" opacity=".5"/></g></g>
+ <g ${LITE ? '' : 'filter="url(#sh)" '}opacity=".55"><rect width="1080" height="1920" fill="#3a2414" mask="url(#h)"/></g>
+ <g ${LITE ? '' : 'filter="url(#carve)"'}><g mask="url(#h)"><rect width="1080" height="1920" fill="url(#m)"/>${LITE ? '' : '<rect width="1080" height="1920" filter="url(#v)" opacity=".5"/>'}</g></g>
  <path d="${inner}" fill="none" stroke="url(#g)" stroke-width="2.5"/>
- <rect x="${stileX}" y="300" width="22" height="1400" fill="url(#m)" filter="url(#carve)"/>
+ <rect x="${stileX}" y="300" width="22" height="1400" fill="url(#m)"${LITE ? '' : ' filter="url(#carve)"'}/>
  <rect x="${side < 0 ? CX - 4 : CX}" y="300" width="4" height="1400" fill="url(#g)"/>
 </g></g>
 <clipPath id="side"><rect x="${x0}" y="0" width="${x1 - x0}" height="1920"/></clipPath>`;
@@ -472,6 +474,7 @@ function drawDeco1(t, O, ch, open) {
 
 // ================= SILK PAPER (pages 2-4) =================
 async function buildSilk() {
+  if (LITE) { for (const id of ['silk2', 'silk3', 'silk4']) $(id).remove(); return; }
   const s = `<defs><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9 .018" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 .55  0 0 0 0 .42  0 0 0 0 .3  0 0 0 .09 0"/></filter>
    <filter id="n2" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" seed="2"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .07 0"/></filter></defs>
    <rect width="1080" height="1920" filter="url(#n)"/><rect width="1080" height="1920" filter="url(#n2)"/>`;
@@ -558,7 +561,7 @@ async function buildEvents() {
       <filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".85 .02" numOctaves="2" seed="${4 + i}"/><feColorMatrix values="0 0 0 0 ${dark ? 1 : .5}  0 0 0 0 ${dark ? .9 : .4}  0 0 0 0 ${dark ? .7 : .3}  0 0 0 ${dark ? .07 : .06} 0"/></filter>
       <radialGradient id="sh" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity="${dark ? .14 : .4}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <clipPath id="c"><path d="${PSHAPE}"/></clipPath></defs>
-      <g clip-path="url(#c)"><rect width="${PW}" height="${PH}" fill="url(#b)"/><rect width="${PW}" height="${PH}" filter="url(#n)"/><rect width="${PW}" height="${PH}" fill="url(#sh)"/>${orn}
+      <g clip-path="url(#c)"><rect width="${PW}" height="${PH}" fill="url(#b)"/>${LITE ? '' : `<rect width="${PW}" height="${PH}" filter="url(#n)"/>`}<rect width="${PW}" height="${PH}" fill="url(#sh)"/>${orn}
       <path d="M200,700 L285,700 M315,700 L400,700" stroke="url(#g)" stroke-width="1.4"/><path d="M300,692 L308,700 L300,708 L292,700Z" fill="url(#g)"/></g>
       <path d="${PIN}" fill="none" stroke="url(#g)" stroke-width="3.6"/><path d="${archPath(300, 380, 264, 31, 40, PH - 36, false)}" fill="none" stroke="url(#g)" stroke-width="1.8"/>`);
     { const cv = document.createElement('canvas'); cv.width = PW + 160; cv.height = PH + 360; cv.className = 'bgc'; const g = cv.getContext('2d'), shape = new Path2D(PSHAPE);
@@ -770,8 +773,25 @@ function wipe(id, t, a, d) { const e = $(id), x = eio(prog(t, a, a + d)), p = x 
 
 // ================= STATE =================
 const stage = $('stage');
+// Safety net: a marker is set while the card loads / opens and cleared once it has run for a few seconds.
+// If it is still there on the next load, the phone crashed, so this phone gets the lighter card from now on.
+const BOOTKEY = 'cardBoot:' + location.pathname, LITEKEY = 'cardLite:' + location.pathname, RENDER = /render/.test(location.search);
+const LITE = /lite/.test(location.search) || (!RENDER && (() => { try { if (localStorage.getItem(LITEKEY)) return true;
+  if (Date.now() - Number(localStorage.getItem(BOOTKEY) || 0) < 600000) { localStorage.setItem(LITEKEY, '1'); return true; } } catch (e) {} return false; })());
+let armT = 0;
+function disarm() { clearTimeout(armT); try { localStorage.removeItem(BOOTKEY); } catch (e) {} }
+function arm(ms) { if (RENDER) return; try { localStorage.setItem(BOOTKEY, String(Date.now())); } catch (e) {} clearTimeout(armT); armT = setTimeout(disarm, ms); }
+addEventListener('pagehide', disarm); document.addEventListener('visibilitychange', () => { if (document.hidden) disarm(); });
+if (LITE) document.documentElement.classList.add('lite');
+arm(60000);
 let S = 1, OX = 0, OY = 0;
-function fit() { const w = innerWidth, h = innerHeight; S = Math.min(w / 1080, h / 1920); OX = (w - 1080 * S) / 2; OY = (h - 1920 * S) / 2; stage.style.transform = `translate(${OX}px,${OY}px) scale(${S})`; }
+// On iPhone / Safari the card is laid out at the phone's own size (CSS zoom), not drawn at 1080x1920 and shrunk:
+// shrinking made iPhones keep every moving layer at full size x3 and run out of memory.
+// Chrome / Android already draw shrunk layers at the right size, so they keep the shrink (it is smoother there).
+const vp = $('vp'), UA = navigator.userAgent, ZOOM = !!(window.CSS && CSS.supports && CSS.supports('zoom', '0.5')) && (/zoom/.test(location.search) ||
+  /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) || (/Safari/.test(UA) && !/Chrome|Chromium|Edg|OPR|Firefox|Android/.test(UA)));
+function fit() { const w = innerWidth, h = innerHeight; S = Math.min(w / 1080, h / 1920); OX = (w - 1080 * S) / 2; OY = (h - 1920 * S) / 2;
+  if (ZOOM) { stage.style.zoom = S; vp.style.left = OX + 'px'; vp.style.top = OY + 'px'; } else stage.style.transform = `translate(${OX}px,${OY}px) scale(${S})`; }
 addEventListener('resize', fit); fit();
 let clock = null, demo = false;
 const T0 = performance.now();
@@ -780,8 +800,8 @@ let page = 1, opened = false, tapT = -99;
 const enter = { 2: -99, 3: -99, 4: -99 };
 let trans = null, ci = 0, ciFrom = 0, ciT = -99, drag = 0, wheelLock = 0;
 const BG = { 1: '#dccab0', 2: '#efe4d2', 3: '#eedccf', 4: '#efe4d2' };
-function go(to) { if (trans || page < 2 || to < 2 || to > 4 || to === page) return; const t = now(); trans = { from: page, to, t0: t, dir: to > page ? 1 : -1 }; if (enter[to] < 0) enter[to] = t + .3; page = to; }
-function openCard() { if (opened) return; opened = true; tapT = now(); }
+function go(to) { if (trans || page < 2 || to < 2 || to > 4 || to === page) return; const t = now(); trans = { from: page, to, t0: t, dir: to > page ? 1 : -1 }; if (enter[to] < 0) enter[to] = t + .3; page = to; arm(4000); }
+function openCard() { if (opened) return; opened = true; tapT = now(); arm(6000); }
 function carPos(t) { return lerp(ciFrom, ci, eio(prog(t, ciT, ciT + .5))) - drag / 620; }
 function toCard(n) { const t = now(), p = carPos(t); drag = 0; ci = clamp(n, 0, EV.length - 1); ciFrom = p; ciT = t; }
 
@@ -975,14 +995,15 @@ window.renderAt = t => {
   frame();
 };
 const fontsIn = document.fonts ? Promise.race([Promise.all([document.fonts.load('italic 500 100px "Cormorant Garamond"'), document.fonts.load('600 100px "Cormorant Garamond"'), document.fonts.load('500 40px "Noto Nastaliq Urdu"', 'شادی')]), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
-Promise.all([fontsIn, buildGate(), buildSilk(), buildEvents()]).then(async () => {
+const tick = () => new Promise(r => setTimeout(r, 16));
+(async () => { await buildGate(); await tick(); await buildSilk(); await tick(); await buildEvents(); await fontsIn; })().then(async () => {
   buildCard(); buildMap(); buildRoll(); await buildScratch();
   TW1 = samplePath($('frame1'), archPath(CX, Y0, AW + 36, AK + 12, 40, YB, false), 22, 5).concat(samplePath($('frame1'), archPath(CX, Y0, AW, AK, 7, YB), 10, 6));
   await bakeFrame1();
   TW2 = samplePath($('frame2'), archPath(F2.cx, F2.y0, F2.w, F2.k, 7, F2.yb), 22, 8);
   const mc = document.createElement('canvas').getContext('2d'); mc.font = 'italic 500 214px "Cormorant Garamond", Georgia, serif';
   for (const id of ['n1', 'n2']) { const w = mc.measureText($(id).textContent).width; if (w > 760) { $(id).style.fontSize = Math.floor(214 * 760 / w) + 'px'; NW[id] = 760; } else NW[id] = w; }
-  window.sceneReady = true; if (!/render/.test(location.search)) requestAnimationFrame(frame);
+  window.sceneReady = true; arm(4000); if (!/render/.test(location.search)) requestAnimationFrame(frame);
 });
 </script>
 </body>
